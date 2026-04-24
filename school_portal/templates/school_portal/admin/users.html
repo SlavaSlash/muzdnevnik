@@ -1,0 +1,50 @@
+{% extends "school_portal/base.html" %}
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <h2>Пользователи системы</h2>
+        <p>Здесь видно, кто зарегистрирован и сколько учебных связей создано у каждого аккаунта.</p>
+    </div>
+    <div class="toolbar">
+        <label class="search-field">
+            <span>Быстрый поиск</span>
+            <input type="search" placeholder="ФИО или email" data-filter-input data-filter-target=".user-row">
+        </label>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Пользователь</th>
+                    <th>Роль</th>
+                    <th>План</th>
+                    <th>Связи</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in users %}
+                <tr class="user-row" data-filter-item="{{ item.full_name|lower }} {{ item.email|lower }}">
+                    <td>
+                        <strong>{{ item.full_name }}</strong>
+                        <div class="muted-line">{{ item.email }}</div>
+                    </td>
+                    <td>{{ item.role }}</td>
+                    <td>{{ item.plan_title|default:"—" }}</td>
+                    <td>ученик: {{ item.student_links }}, преподаватель: {{ item.teacher_links }}</td>
+                    <td>
+                        <form method="post" action="{% url 'admin_delete_user' %}" data-confirm="Удалить пользователя и связанные учебные данные?">
+                            {% csrf_token %}
+                            <input type="hidden" name="user_id" value="{{ item.id }}">
+                            <button class="danger-button" type="submit">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5"><div class="empty-state">Пользователи пока не созданы.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

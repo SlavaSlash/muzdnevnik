@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page_title }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="{{ page_class }}" data-page="{{ page_class }}" data-state='{{ state_json|safe }}'>
+    <div class="{% if music_user %}app-shell{% else %}guest-shell{% endif %}">
+        {% if music_user %}
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <a class="brand" href="{% url 'root' %}">
+                    <span class="brand-mark">MS</span>
+                    <span class="brand-copy">
+                        <strong>Music School</strong>
+                        <small>Учебный процесс и дневник</small>
+                    </span>
+                </a>
+                <div class="sidebar-section">
+                    <div class="sidebar-caption">Навигация</div>
+                    <nav class="sidebar-nav">
+                        {% for route_name, label in navigation %}
+                        <a class="sidebar-link" data-nav-link href="{% url route_name %}"><span>{{ label }}</span></a>
+                        {% endfor %}
+                    </nav>
+                </div>
+            </div>
+            <div class="sidebar-bottom">
+                <div class="sidebar-user">
+                    <div class="sidebar-name">{{ music_user.full_name }}</div>
+                    <div class="sidebar-role">{{ role_label }}</div>
+                </div>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="ghost-button full-width" type="submit">Выйти</button>
+                </form>
+            </div>
+        </aside>
+        {% endif %}
+        <main class="main-content">
+            <div class="content-shell">
+                {% if music_user %}
+                <header class="topbar">
+                    <div class="topbar-copy">
+                        <h1>{{ page_title }}</h1>
+                        <p>{{ page_subtitle }}</p>
+                    </div>
+                    <div class="topbar-meta">
+                        <span class="topbar-chip">{{ role_label }}</span>
+                        <span class="topbar-chip topbar-chip-strong">{{ music_user.full_name }}</span>
+                    </div>
+                </header>
+                {% endif %}
+
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="flash" data-flash>
+                        <span>{{ message }}</span>
+                        <button type="button" class="flash-close" data-flash-close>Закрыть</button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>

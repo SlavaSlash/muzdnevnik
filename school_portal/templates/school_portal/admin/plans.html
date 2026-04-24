@@ -1,0 +1,67 @@
+{% extends "school_portal/base.html" %}
+{% block content %}
+<section class="split-grid split-grid-wide">
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Создать учебный план</h2>
+            <p>План определяет общие и групповые предметы, которые ученик получает при регистрации.</p>
+        </div>
+        <form method="post" action="{% url 'admin_create_plan' %}" class="stack-form">
+            {% csrf_token %}
+            {{ plan_form.as_p }}
+            <button class="primary-button full-width" type="submit">Создать план</button>
+        </form>
+    </article>
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Добавить шаблон привязки</h2>
+            <p>Шаблон автоматически создает связь ученик-преподаватель-предмет при регистрации.</p>
+        </div>
+        <form method="post" action="{% url 'admin_create_plan_assignment' %}" class="stack-form">
+            {% csrf_token %}
+            {{ assignment_form.as_p }}
+            <button class="primary-button full-width" type="submit">Добавить шаблон</button>
+        </form>
+    </article>
+</section>
+
+<section class="split-grid split-grid-wide">
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Учебные планы</h2>
+        </div>
+        <div class="info-list">
+            {% for item in plans %}
+            <div class="info-row">
+                <strong>{{ item.title }}</strong>
+                <span>{{ item.description|default:"Без описания" }}</span>
+            </div>
+            {% empty %}
+            <div class="empty-state">Учебные планы пока не созданы.</div>
+            {% endfor %}
+        </div>
+    </article>
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Шаблоны привязок</h2>
+        </div>
+        <div class="info-list">
+            {% for item in templates %}
+            <div class="info-row info-row-actions">
+                <div>
+                    <strong>{{ item.study_plan.title }} — {{ item.subject.name }}</strong>
+                    <span>{{ item.teacher.full_name }}{% if item.group_name %} · {{ item.group_name }}{% endif %} · {{ item.get_education_mode_display }}</span>
+                </div>
+                <form method="post" action="{% url 'admin_delete_plan_assignment' %}" data-confirm="Удалить шаблон привязки?">
+                    {% csrf_token %}
+                    <input type="hidden" name="template_id" value="{{ item.id }}">
+                    <button class="danger-button" type="submit">Удалить</button>
+                </form>
+            </div>
+            {% empty %}
+            <div class="empty-state">Шаблоны привязок пока не настроены.</div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "school_portal/base.html" %}
+{% block content %}
+<section class="auth-layout">
+    <article class="auth-hero">
+        <span class="eyebrow">Регистрация по приглашению</span>
+        <h1>Создание аккаунта</h1>
+        <p>Инвайт определяет роль и может сразу привязать ученика к основной специальности и учебному плану с групповыми предметами.</p>
+    </article>
+    <article class="auth-card panel">
+        <div class="panel-header">
+            <h2>Регистрация</h2>
+            <p>Заполните данные и активируйте инвайт-код.</p>
+        </div>
+        <form method="post" class="stack-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="primary-button full-width" type="submit">Создать аккаунт</button>
+        </form>
+        <div class="panel-footnote">
+            <span>Аккаунт уже есть?</span>
+            <a href="{% url 'login' %}">Вернуться ко входу</a>
+        </div>
+    </article>
+</section>
+{% endblock %}

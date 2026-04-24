@@ -1,0 +1,31 @@
+{% extends "school_portal/base.html" %}
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <h2>Дневник заданий</h2>
+        <p>Выберите предмет и неделю. Здесь видны задания, статусы выполнения и оценки.</p>
+    </div>
+    <div class="toolbar toolbar-grid">
+        <label>Предмет
+            <select id="diary-specialization">
+                {% for item in specializations %}
+                <option value="{{ item.id }}">{{ item.subject_name }} · {{ item.teacher_name }} · {% if item.education_mode == "group" %}групповой{% else %}индивидуальный{% endif %}{% if item.group_name %} · {{ item.group_name }}{% endif %}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Дата внутри недели
+            <input id="diary-week" type="date" value="{{ initial_week }}">
+        </label>
+        <div class="toolbar-actions">
+            <button class="ghost-button" type="button" data-shift-week="-7">Предыдущая неделя</button>
+            <button class="ghost-button" type="button" data-current-week>Текущая неделя</button>
+            <button class="ghost-button" type="button" data-shift-week="7">Следующая неделя</button>
+        </div>
+    </div>
+    <div class="helper-strip">
+        <span>Оценки за домашние задания и общие оценки предмета связаны между собой.</span>
+        <span>Кнопкой можно отметить, что задание выполнено.</span>
+    </div>
+    <div id="diary-root" class="diary-root"></div>
+</section>
+{% endblock %}

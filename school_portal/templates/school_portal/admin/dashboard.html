@@ -1,0 +1,35 @@
+{% extends "school_portal/base.html" %}
+{% block content %}
+<section class="metric-grid">
+    <article class="metric-card"><span>Учеников</span><strong>{{ metrics.students }}</strong></article>
+    <article class="metric-card"><span>Преподавателей</span><strong>{{ metrics.teachers }}</strong></article>
+    <article class="metric-card"><span>Средний балл</span><strong>{{ metrics.average_grade }}</strong></article>
+</section>
+
+<section class="split-grid">
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Что сейчас под контролем</h2>
+            <p>Администратор управляет доступом, учебными планами и шаблонами привязок.</p>
+        </div>
+        <div class="info-list">
+            <div class="info-row"><strong>Пользователи</strong><span>Удаление пользователей и контроль ролей через отдельный раздел.</span></div>
+            <div class="info-row"><strong>Инвайты</strong><span>Создание кодов для преподавателей и учеников с первичными привязками.</span></div>
+            <div class="info-row"><strong>Учебные планы</strong><span>Шаблоны для общих и групповых предметов.</span></div>
+        </div>
+    </article>
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Посещаемость за год</h2>
+            <p>Сводка по всем занятиям в системе.</p>
+        </div>
+        <div class="stat-list">
+            {% for item in metrics.attendance_series %}
+            <div class="stat-row"><span>{{ item.month }}</span><strong>{{ item.rate }}%</strong></div>
+            {% empty %}
+            <div class="empty-state">Пока недостаточно данных для графика посещаемости.</div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

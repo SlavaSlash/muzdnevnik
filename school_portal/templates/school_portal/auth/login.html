@@ -1,0 +1,31 @@
+{% extends "school_portal/base.html" %}
+{% block content %}
+<section class="auth-layout">
+    <article class="auth-hero">
+        <span class="eyebrow">Музыкальная школа</span>
+        <h1>Портал учебного процесса на Django</h1>
+        <p>Журнал преподавателя, дневник ученика, инвайты, домашние задания и привязки по индивидуальным и групповым предметам в одном интерфейсе.</p>
+        <div class="mini-stats">
+            <div class="mini-stat"><strong>Роли</strong><span>Администратор, преподаватель и ученик</span></div>
+            <div class="mini-stat"><strong>Журнал</strong><span>Оценки 1–5, Н и две оценки за день</span></div>
+            <div class="mini-stat"><strong>Привязки</strong><span>Индивидуальные и групповые дисциплины</span></div>
+        </div>
+    </article>
+    <article class="auth-card panel">
+        <div class="panel-header">
+            <span class="eyebrow">Вход в систему</span>
+            <h2>Авторизация</h2>
+            <p>Используйте email и пароль, выданные системой или созданные по инвайту.</p>
+        </div>
+        <form method="post" class="stack-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="primary-button full-width" type="submit">Войти</button>
+        </form>
+        <div class="panel-footnote">
+            <span>Нет аккаунта?</span>
+            <a href="{% url 'register' %}">Зарегистрироваться по инвайту</a>
+        </div>
+    </article>
+</section>
+{% endblock %}

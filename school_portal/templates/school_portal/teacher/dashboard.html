@@ -1,0 +1,37 @@
+{% extends "school_portal/base.html" %}
+{% block content %}
+<section class="metric-grid">
+    <article class="metric-card"><span>Активных учеников</span><strong>{{ stats.active_students }}</strong></article>
+    <article class="metric-card"><span>Средний балл</span><strong>{{ stats.average_grade }}</strong></article>
+    <article class="metric-card"><span>Предстоящих ДЗ</span><strong>{{ stats.upcoming_homework }}</strong></article>
+</section>
+
+<section class="split-grid">
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Ваши предметы и привязки</h2>
+            <p>Здесь собраны все ученики и предметы, за которые вы отвечаете.</p>
+        </div>
+        <div class="info-list">
+            {% for item in stats.specializations %}
+            <div class="info-row">
+                <strong>{{ item.student_name }} — {{ item.subject_name }}</strong>
+                <span>{% if item.education_mode == "group" %}Групповой предмет{% else %}Индивидуальное занятие{% endif %}{% if item.group_name %} · {{ item.group_name }}{% endif %}</span>
+            </div>
+            {% empty %}
+            <div class="empty-state">У преподавателя пока нет назначенных связок.</div>
+            {% endfor %}
+        </div>
+    </article>
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Быстрые ориентиры</h2>
+        </div>
+        <div class="info-list">
+            <div class="info-row"><strong>Журнал</strong><span>Оценки, пропуски и две отметки за день в формате 5/4.</span></div>
+            <div class="info-row"><strong>Домашние задания</strong><span>Создание, редактирование, удаление и синхронизация с журналом.</span></div>
+            <div class="info-row"><strong>Привязки</strong><span>Индивидуальные и групповые предметы в одном кабинете.</span></div>
+        </div>
+    </article>
+</section>
+{% endblock %}

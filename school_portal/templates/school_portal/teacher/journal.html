@@ -1,0 +1,41 @@
+{% extends "school_portal/base.html" %}
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <h2>Журнал преподавателя</h2>
+        <p>Одна страница теперь объединяет обычный журнал, бумажную сетку по классу, четвертные оценки и программу ученика.</p>
+    </div>
+
+    <div class="toolbar toolbar-grid">
+        <label>Связка
+            <select id="journal-specialization">
+                {% for item in specializations %}
+                <option value="{{ item.id }}">{{ item.student_name }} · {{ item.subject_name }} · {% if item.education_mode == "group" %}группа{% else %}индивидуально{% endif %}{% if item.group_name %} · {{ item.group_name }}{% endif %}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Месяц
+            <input id="journal-month" type="month" value="{{ initial_month }}">
+        </label>
+        <div class="toolbar-actions">
+            <button class="ghost-button" type="button" data-shift-month="-1">Предыдущий месяц</button>
+            <button class="ghost-button" type="button" data-current-month>Текущий месяц</button>
+            <button class="ghost-button" type="button" data-shift-month="1">Следующий месяц</button>
+        </div>
+    </div>
+
+    <div class="helper-strip">
+        <span>Допустимые значения: 1, 2, 3, 4, 5, Н и формат 5/4.</span>
+        <span>Количество уроков считается автоматически по числу выставленных оценок.</span>
+        <span>Оценки за ДЗ синхронизируются с общей сеткой.</span>
+    </div>
+
+    <div class="journal-tabs" role="tablist">
+        <button class="journal-tab is-active" type="button" data-journal-tab="month">Журнал</button>
+        <button class="journal-tab" type="button" data-journal-tab="sheet">Сетка</button>
+        <button class="journal-tab" type="button" data-journal-tab="quarters">Четверти</button>
+    </div>
+
+    <div id="journal-root" class="journal-root"></div>
+</section>
+{% endblock %}

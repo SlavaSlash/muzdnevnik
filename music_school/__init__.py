@@ -1,0 +1,1 @@
+"""Music school automation MVP."""

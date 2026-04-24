@@ -1,0 +1,95 @@
+{% extends "school_portal/base.html" %}
+{% block content %}
+<section class="split-grid split-grid-wide">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Новое домашнее задание</h2>
+            <p>Задание сразу появляется в дневнике ученика и может быть связано с оценкой в журнале.</p>
+        </div>
+        <form method="post" action="{% url 'teacher_create_homework' %}" class="stack-form">
+            {% csrf_token %}
+            <label>Связка
+                <select name="specialization">
+                    {% for item in specializations %}
+                    <option value="{{ item.id }}">{{ item.student_name }} · {{ item.subject_name }} · {% if item.education_mode == "group" %}группа{% else %}индивидуально{% endif %}{% if item.group_name %} · {{ item.group_name }}{% endif %}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Дата
+                <input name="due_date" type="date" required>
+            </label>
+            <label>Краткое название
+                <input name="title" type="text" required>
+            </label>
+            <label>Что нужно сделать
+                <textarea name="description" rows="5" required></textarea>
+            </label>
+            <button class="primary-button full-width" type="submit">Назначить задание</button>
+        </form>
+    </div>
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Актуальные задания</h2>
+            <p>Поиск по ученику, предмету или названию.</p>
+        </div>
+        <div class="toolbar">
+            <label class="search-field">
+                <span>Поиск по заданиям</span>
+                <input type="search" placeholder="Введите имя ученика или название" data-filter-input data-filter-target=".homework-card">
+            </label>
+        </div>
+        <div class="homework-list">
+            {% for item in tasks %}
+            <article class="homework-card" data-filter-item="{{ item.student_name|lower }} {{ item.subject_name|lower }} {{ item.title|lower }}">
+                <div class="homework-head">
+                    <div class="chip-row">
+                        <span class="tag">{{ item.subject_name }}</span>
+                        <span class="tag tag-soft">{{ item.student_name }}</span>
+                    </div>
+                    <span>{{ item.due_date }}</span>
+                </div>
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description }}</p>
+                <div class="homework-foot">
+                    <span>{% if item.student_done %}Выполнено учеником{% else %}Ожидает выполнения{% endif %}</span>
+                    <form method="post" action="{% url 'teacher_grade_homework' %}" class="inline-form compact-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="homework_id" value="{{ item.id }}">
+                        <input name="grade" value="{{ item.teacher_grade }}" maxlength="1" placeholder="1-5">
+                        <button class="ghost-button" type="submit">Оценить</button>
+                    </form>
+                </div>
+                <form method="post" action="{% url 'teacher_update_homework' %}" class="stack-form form-section">
+                    {% csrf_token %}
+                    <input type="hidden" name="homework_id" value="{{ item.id }}">
+                    <label>Связка
+                        <select name="specialization">
+                            {% for spec in specializations %}
+                            <option value="{{ spec.id }}" {% if spec.id == item.specialization_id %}selected{% endif %}>{{ spec.student_name }} · {{ spec.subject_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Дата
+                        <input name="due_date" type="date" value="{{ item.due_date }}" required>
+                    </label>
+                    <label>Заголовок
+                        <input name="title" type="text" value="{{ item.title }}" required>
+                    </label>
+                    <label>Описание
+                        <textarea name="description" rows="4" required>{{ item.description }}</textarea>
+                    </label>
+                    <button class="primary-button" type="submit">Сохранить изменения</button>
+                </form>
+                <form method="post" action="{% url 'teacher_delete_homework' %}" data-confirm="Удалить это домашнее задание?">
+                    {% csrf_token %}
+                    <input type="hidden" name="homework_id" value="{{ item.id }}">
+                    <button class="danger-button" type="submit">Удалить задание</button>
+                </form>
+            </article>
+            {% empty %}
+            <div class="empty-state">Пока нет назначенных домашних заданий.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

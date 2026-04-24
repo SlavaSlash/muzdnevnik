@@ -1,0 +1,88 @@
+{% extends "school_portal/base.html" %}
+{% block content %}
+<section class="split-grid split-grid-wide">
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Создать инвайт</h2>
+            <p>Код может задать роль, учебный план и основную индивидуальную специальность ученика.</p>
+        </div>
+        <form method="post" action="{% url 'admin_create_invite' %}" class="stack-form">
+            {% csrf_token %}
+            <label>Роль
+                <select name="role" data-role-select>
+                    {% for value, label in form.fields.role.choices %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <div data-student-fields>
+                <label>Учебный план
+                    <select name="study_plan">
+                        <option value="">Без плана</option>
+                        {% for item in plans %}
+                        <option value="{{ item.id }}">{{ item.title }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Преподаватель основной специальности
+                    <select name="teacher">
+                        <option value="">Не задан</option>
+                        {% for item in teachers %}
+                        <option value="{{ item.id }}">{{ item.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Предмет основной специальности
+                    <select name="subject">
+                        <option value="">Не задан</option>
+                        {% for item in subjects %}
+                        <option value="{{ item.id }}">{{ item.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Название специальности
+                    <input name="specialization_title" type="text" placeholder="Например, Специальность: фортепиано">
+                </label>
+            </div>
+            <label>Комментарий
+                <textarea name="note" rows="4" placeholder="Дополнительная пометка для администратора"></textarea>
+            </label>
+            <button class="primary-button full-width" type="submit">Сгенерировать код</button>
+        </form>
+    </article>
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Активные инвайты</h2>
+            <p>Использованные коды сохраняются как история регистрации.</p>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Код</th>
+                        <th>Роль</th>
+                        <th>План</th>
+                        <th>Преподаватель</th>
+                        <th>Специальность</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in invites %}
+                    <tr>
+                        <td><strong>{{ item.code }}</strong></td>
+                        <td>{{ item.role }}</td>
+                        <td>{% if item.study_plan %}{{ item.study_plan.title }}{% else %}—{% endif %}</td>
+                        <td>{% if item.teacher %}{{ item.teacher.full_name }}{% else %}—{% endif %}</td>
+                        <td>{{ item.specialization_title|default:"—" }}</td>
+                        <td>{% if item.is_used %}использован{% else %}активен{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6"><div class="empty-state">Инвайты пока не созданы.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+{% endblock %}

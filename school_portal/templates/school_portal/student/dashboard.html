@@ -1,0 +1,42 @@
+{% extends "school_portal/base.html" %}
+{% block content %}
+<section class="metric-grid">
+    <article class="metric-card"><span>Предметов</span><strong>{{ stats.specializations|length }}</strong></article>
+    <article class="metric-card"><span>Невыполненных ДЗ</span><strong>{{ stats.pending_homework }}</strong></article>
+    <article class="metric-card"><span>Выполненных ДЗ</span><strong>{{ stats.done_homework }}</strong></article>
+</section>
+
+<section class="split-grid">
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Мои предметы</h2>
+            <p>Средний балл считается автоматически по текущим записям журнала.</p>
+        </div>
+        <div class="info-list">
+            {% for item in stats.progress %}
+            <div class="info-row">
+                <strong>{{ item.subject }}</strong>
+                <span>Средний балл: {{ item.average }}</span>
+            </div>
+            {% empty %}
+            <div class="empty-state">Для ученика пока нет данных по предметам.</div>
+            {% endfor %}
+        </div>
+    </article>
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Привязки</h2>
+        </div>
+        <div class="info-list">
+            {% for item in stats.specializations %}
+            <div class="info-row">
+                <strong>{{ item.subject_name }}</strong>
+                <span>{{ item.teacher_name }} · {% if item.education_mode == "group" %}групповой предмет{% else %}индивидуально{% endif %}{% if item.group_name %} · {{ item.group_name }}{% endif %}</span>
+            </div>
+            {% empty %}
+            <div class="empty-state">Привязки пока не настроены.</div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}
