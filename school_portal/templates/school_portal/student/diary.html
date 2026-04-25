@@ -2,8 +2,7 @@
 {% block content %}
 <section class="panel">
     <div class="panel-header">
-        <h2>Дневник заданий</h2>
-        <p>Выберите предмет и неделю. Здесь видны задания, статусы выполнения и оценки.</p>
+        <h2>Дневник</h2>
     </div>
     <div class="toolbar toolbar-grid">
         <label>Предмет
@@ -13,18 +12,14 @@
                 {% endfor %}
             </select>
         </label>
-        <label>Дата внутри недели
-            <input id="diary-week" type="date" value="{{ initial_week }}">
+        <label>Месяц
+            <input id="diary-month" type="month" value="{{ initial_month }}">
         </label>
         <div class="toolbar-actions">
-            <button class="ghost-button" type="button" data-shift-week="-7">Предыдущая неделя</button>
-            <button class="ghost-button" type="button" data-current-week>Текущая неделя</button>
-            <button class="ghost-button" type="button" data-shift-week="7">Следующая неделя</button>
+            <button class="ghost-button" type="button" data-shift-month="-1">Предыдущий месяц</button>
+            <button class="ghost-button" type="button" data-current-month>Текущий месяц</button>
+            <button class="ghost-button" type="button" data-shift-month="1">Следующий месяц</button>
         </div>
-    </div>
-    <div class="helper-strip">
-        <span>Оценки за домашние задания и общие оценки предмета связаны между собой.</span>
-        <span>Кнопкой можно отметить, что задание выполнено.</span>
     </div>
     <div id="diary-root" class="diary-root"></div>
 </section>

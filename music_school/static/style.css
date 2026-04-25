@@ -232,7 +232,7 @@ select {
 .journal-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 14px;
 }
 
 .topbar-chip,
@@ -297,6 +297,17 @@ select {
   padding: 24px;
 }
 
+.metric-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.metric-card span {
+  line-height: 1.2;
+}
+
 .metric-grid,
 .cards-grid {
   display: grid;
@@ -307,7 +318,9 @@ select {
 
 .metric-card strong {
   font-size: 36px;
-  margin-top: 8px;
+  margin-top: 12px;
+  line-height: 1.05;
+  margin-left: auto;
 }
 
 .split-grid {
@@ -333,7 +346,7 @@ select {
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 18px;
 }
 
@@ -395,12 +408,17 @@ select {
 .inline-form {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
 .compact-form input {
   max-width: 86px;
+}
+
+.compact-form button {
+  padding-left: 18px;
+  padding-right: 18px;
 }
 
 label {
@@ -588,6 +606,10 @@ th {
   padding: 10px 8px;
 }
 
+.sheet-table-fixed {
+  table-layout: fixed;
+}
+
 .sheet-table .sticky-col {
   position: sticky;
   left: 0;
@@ -610,6 +632,68 @@ th {
   text-align: center;
   font-weight: 700;
   border-radius: 10px;
+}
+
+.sheet-mark-readonly {
+  background: white;
+  pointer-events: none;
+  user-select: none;
+}
+
+.quarter-average {
+  text-align: center;
+  min-width: 90px;
+}
+
+.quarter-average strong {
+  display: inline-block;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.quarters-table th,
+.quarters-table td {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.quarters-table {
+  table-layout: fixed;
+}
+
+.quarters-table th:first-child,
+.quarters-table td:first-child {
+  text-align: left;
+}
+
+.quarters-table .quarter-mark-input {
+  display: block;
+  margin: 0 auto;
+}
+
+.readonly-mark {
+  margin-top: 10px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid var(--border);
+  font-weight: 800;
+  text-align: center;
+}
+
+.journal-mark-readonly {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 8px;
+  pointer-events: none;
+  user-select: none;
 }
 
 .sheet-scroll-shell table {
@@ -875,9 +959,18 @@ th {
 }
 
 .journal-cell-day {
-  display: block;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
   margin-bottom: 6px;
   font-weight: 700;
+}
+
+.journal-cell-weekday {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.02em;
 }
 
 .journal-cell input {
@@ -921,6 +1014,11 @@ th {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--border);
+}
+
+/* More air between "save" and "delete" blocks inside homework cards. */
+.homework-card .form-section + form {
+  margin-top: 14px;
 }
 
 .month-mark-grid {

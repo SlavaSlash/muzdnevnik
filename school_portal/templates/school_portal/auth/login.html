@@ -3,19 +3,14 @@
 <section class="auth-layout">
     <article class="auth-hero">
         <span class="eyebrow">Музыкальная школа</span>
-        <h1>Портал учебного процесса на Django</h1>
-        <p>Журнал преподавателя, дневник ученика, инвайты, домашние задания и привязки по индивидуальным и групповым предметам в одном интерфейсе.</p>
-        <div class="mini-stats">
-            <div class="mini-stat"><strong>Роли</strong><span>Администратор, преподаватель и ученик</span></div>
-            <div class="mini-stat"><strong>Журнал</strong><span>Оценки 1–5, Н и две оценки за день</span></div>
-            <div class="mini-stat"><strong>Привязки</strong><span>Индивидуальные и групповые дисциплины</span></div>
-        </div>
+        <h1>Электронный журнал и дневник</h1>
+        <p>Войдите в систему, чтобы увидеть журнал, задания и оценки. Доступ выдается администратором или по инвайт-коду.</p>
     </article>
     <article class="auth-card panel">
         <div class="panel-header">
-            <span class="eyebrow">Вход в систему</span>
+            <span class="eyebrow">Вход</span>
             <h2>Авторизация</h2>
-            <p>Используйте email и пароль, выданные системой или созданные по инвайту.</p>
+            <p>Введите email и пароль.</p>
         </div>
         <form method="post" class="stack-form">
             {% csrf_token %}
@@ -23,8 +18,8 @@
             <button class="primary-button full-width" type="submit">Войти</button>
         </form>
         <div class="panel-footnote">
-            <span>Нет аккаунта?</span>
-            <a href="{% url 'register' %}">Зарегистрироваться по инвайту</a>
+            <span>Есть инвайт-код?</span>
+            <a href="{% url 'register' %}">Создать аккаунт</a>
         </div>
     </article>
 </section>

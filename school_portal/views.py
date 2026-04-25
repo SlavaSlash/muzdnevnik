@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.http import JsonResponse
@@ -463,12 +465,12 @@ class StudentDiaryView(RoleRequiredMixin, PortalPageMixin, TemplateView):
     page_class = "student-diary-page"
 
     def get_page_state(self) -> dict:
-        return {"week": today_iso()}
+        return {"month": current_month_key()}
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["specializations"] = services.student_specializations(self.request.user.id)
-        context["initial_week"] = today_iso()
+        context["initial_month"] = current_month_key()
         return context
 
 
@@ -479,11 +481,33 @@ class StudentDiaryDataView(RoleRequiredMixin, View):
         specialization_id = int(request.GET.get("specialization_id", "0"))
         if not Specialization.objects.filter(id=specialization_id, student=request.user).exists():
             return JsonResponse({"error": "forbidden"}, status=403)
-        payload = services.homework_by_week(request.user.id, specialization_id, request.GET.get("week", today_iso()))
-        month_days = [
-            {"date": day, "mark": item["display_mark"], "has_homework": bool(item.get("homework"))}
-            for day, item in sorted(payload["month_days"].items())
-        ]
+        month_key = request.GET.get("month")
+        if month_key:
+            payload = services.homework_by_month(request.user.id, specialization_id, month_key)
+        else:
+            payload = services.homework_by_week(request.user.id, specialization_id, request.GET.get("week", today_iso()))
+        # Render a fully "lined" month for the student, including empty days.
+        # `payload["month_days"]` is sparse (only days with marks/homework), so expand it here.
+        month_key = payload["month"]
+        start_date = date.fromisoformat(f"{month_key}-01")
+        next_month = date(
+            start_date.year + (1 if start_date.month == 12 else 0),
+            1 if start_date.month == 12 else start_date.month + 1,
+            1,
+        )
+        month_days = []
+        day_lookup = payload.get("month_days") or {}
+        for day in range(1, (next_month - start_date).days + 1):
+            day_iso = f"{month_key}-{day:02d}"
+            day_data = day_lookup.get(day_iso, {}) or {}
+            month_days.append(
+                {
+                    "date": day_iso,
+                    "day": day,
+                    "mark": day_data.get("display_mark", ""),
+                    "has_homework": bool(day_data.get("homework")),
+                }
+            )
         return JsonResponse(
             {
                 "week_start": payload["week_start"],
@@ -493,6 +517,7 @@ class StudentDiaryDataView(RoleRequiredMixin, View):
                 "month_average": payload["month_average"],
                 "month_days": month_days,
                 "specialization": payload["specialization"],
+                "sheet": services.student_sheet_by_month(request.user.id, payload["month"]),
             },
             json_dumps_params={"ensure_ascii": False},
         )

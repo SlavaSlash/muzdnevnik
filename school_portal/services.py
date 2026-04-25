@@ -473,6 +473,7 @@ def journal_sheet_by_month(anchor_specialization_id: int, month_key: str | None 
                 "weekly_hours": spec.weekly_hours,
                 "program_notes": spec.program_notes,
                 "lessons_count": month_payload["lesson_count"],
+                "average": month_payload["average"],
                 "marks": marks,
             }
         )
@@ -484,6 +485,47 @@ def journal_sheet_by_month(anchor_specialization_id: int, month_key: str | None 
             "group_name": anchor.group_name,
             "month": month_key,
         },
+        "days": list(range(1, (next_month - start_date).days + 1)),
+        "rows": rows,
+    }
+
+
+def student_sheet_by_month(student_id: int, month_key: str | None = None) -> dict:
+    month_key = month_key or current_month_key()
+    start_date = date.fromisoformat(f"{month_key}-01")
+    next_month = date(
+        start_date.year + (1 if start_date.month == 12 else 0),
+        1 if start_date.month == 12 else start_date.month + 1,
+        1,
+    )
+    specs = (
+        Specialization.objects.select_related("subject", "teacher")
+        .filter(student_id=student_id)
+        .order_by("subject__name", "group_name", "id")
+    )
+    rows = []
+    for spec in specs:
+        month_payload = journal_by_month(spec.id, month_key)
+        day_lookup = month_payload["days"]
+        marks = []
+        for day in range(1, (next_month - start_date).days + 1):
+            lesson_date = f"{month_key}-{day:02d}"
+            cell = day_lookup.get(lesson_date, {})
+            marks.append({"date": lesson_date, "day": day, "mark": cell.get("display_mark", "")})
+        rows.append(
+            {
+                "specialization_id": spec.id,
+                "subject_name": spec.subject.name,
+                "teacher_name": spec.teacher.full_name,
+                "group_name": spec.group_name,
+                "education_mode": spec.education_mode,
+                "lessons_count": month_payload["lesson_count"],
+                "average": month_payload["average"],
+                "marks": marks,
+            }
+        )
+    return {
+        "meta": {"month": month_key},
         "days": list(range(1, (next_month - start_date).days + 1)),
         "rows": rows,
     }
@@ -529,6 +571,7 @@ def quarter_summary_by_anchor(anchor_specialization_id: int, month_key: str | No
         merged_q2 = manual_map.get("II", quarter_values["II"])
         merged_q3 = manual_map.get("III", quarter_values["III"])
         merged_q4 = manual_map.get("IV", quarter_values["IV"])
+        year_grade = manual_map.get("Y", "")
 
         averaged_values: list[float] = []
         for value in (merged_q1, merged_q2, merged_q3, merged_q4):
@@ -548,6 +591,7 @@ def quarter_summary_by_anchor(anchor_specialization_id: int, month_key: str | No
                 "quarter_2": merged_q2,
                 "quarter_3": merged_q3,
                 "quarter_4": merged_q4,
+                "year_grade": year_grade,
                 "year_average": round(mean(averaged_values), 2)
                 if averaged_values
                 else (round(mean(all_values), 2) if all_values else ""),
@@ -695,6 +739,8 @@ def set_quarter_grade(*, specialization_id: int, teacher_id: int, month_key: str
     specialization = Specialization.objects.filter(id=specialization_id, teacher_id=teacher_id).first()
     if not specialization:
         return False, "forbidden"
+    if quarter not in {"I", "II", "III", "IV", "Y"}:
+        return False, "invalid"
     normalized = grade.strip().upper()
     is_valid, error = validate_mark_value(normalized, allow_double=False)
     if not is_valid:
@@ -843,6 +889,47 @@ def homework_by_week(student_id: int, specialization_id: int, anchor_date: str) 
     return {
         "week_start": week_start.isoformat(),
         "week_end": (week_end - timedelta(days=1)).isoformat(),
+        "items": items,
+        "month": month_key,
+        "month_average": month_payload["average"],
+        "month_days": month_payload["days"],
+        "specialization": month_payload["specialization"],
+    }
+
+
+def homework_by_month(student_id: int, specialization_id: int, month_key: str) -> dict:
+    start_date = date.fromisoformat(f"{month_key}-01")
+    next_month = date(
+        start_date.year + (1 if start_date.month == 12 else 0),
+        1 if start_date.month == 12 else start_date.month + 1,
+        1,
+    )
+    rows = Homework.objects.select_related("specialization__subject", "specialization__teacher").filter(
+        specialization__student_id=student_id,
+        specialization_id=specialization_id,
+        due_date__gte=start_date,
+        due_date__lt=next_month,
+    ).order_by("due_date", "id")
+    month_payload = journal_by_month(specialization_id, month_key)
+    items = []
+    for row in rows:
+        item = {
+            "id": row.id,
+            "due_date": row.due_date.isoformat(),
+            "title": row.title,
+            "description": row.description,
+            "student_done": row.student_done,
+            "teacher_grade": row.teacher_grade,
+            "subject_name": row.specialization.subject.name,
+            "subject_color": row.specialization.subject.color,
+            "teacher_name": row.specialization.teacher.full_name,
+        }
+        day_data = month_payload["days"].get(item["due_date"], {})
+        item["day_mark"] = day_data.get("display_mark", "")
+        items.append(item)
+    return {
+        "week_start": start_date.isoformat(),
+        "week_end": (next_month - timedelta(days=1)).isoformat(),
         "items": items,
         "month": month_key,
         "month_average": month_payload["average"],

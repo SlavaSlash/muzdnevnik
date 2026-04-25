@@ -2,14 +2,14 @@
 {% block content %}
 <section class="auth-layout">
     <article class="auth-hero">
-        <span class="eyebrow">Регистрация по приглашению</span>
+        <span class="eyebrow">Регистрация</span>
         <h1>Создание аккаунта</h1>
-        <p>Инвайт определяет роль и может сразу привязать ученика к основной специальности и учебному плану с групповыми предметами.</p>
+        <p>Регистрация доступна только по инвайт-коду.</p>
     </article>
     <article class="auth-card panel">
         <div class="panel-header">
-            <h2>Регистрация</h2>
-            <p>Заполните данные и активируйте инвайт-код.</p>
+            <h2>Данные пользователя</h2>
+            <p>Введите ФИО, email, пароль и инвайт-код.</p>
         </div>
         <form method="post" class="stack-form">
             {% csrf_token %}
@@ -17,7 +17,7 @@
             <button class="primary-button full-width" type="submit">Создать аккаунт</button>
         </form>
         <div class="panel-footnote">
-            <span>Аккаунт уже есть?</span>
+            <span>Уже зарегистрированы?</span>
             <a href="{% url 'login' %}">Вернуться ко входу</a>
         </div>
     </article>

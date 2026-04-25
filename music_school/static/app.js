@@ -125,6 +125,13 @@
 
   let journalTab = "month";
   const wheelTraps = new WeakMap();
+  const weekdayNames = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+
+  function weekdayShort(dateIso) {
+    // Keep date stable in local TZ by using midnight time component.
+    const d = new Date(`${dateIso}T00:00:00`);
+    return weekdayNames[d.getDay()] || "";
+  }
 
   function syncJournalTabs() {
     qsa(".journal-tab").forEach((button) => {
@@ -155,7 +162,10 @@
       .map(
         (item) => `
           <div class="journal-cell ${item.has_homework ? "journal-cell-homework" : ""}">
-            <span class="journal-cell-day">${item.day}</span>
+            <span class="journal-cell-day">
+              <span class="journal-cell-daynum">${String(item.day).padStart(2, "0")}</span>
+              <span class="journal-cell-weekday">${weekdayShort(item.date)}</span>
+            </span>
             <small>${item.has_homework ? "Есть ДЗ" : "Обычный урок"}</small>
             <input data-date="${item.date}" value="${item.mark || ""}" maxlength="3" placeholder="-">
           </div>`
@@ -179,6 +189,7 @@
 
   function buildSheetView(data) {
     const dayHeaders = data.sheet.days.map((day) => `<th>${day}</th>`).join("");
+    const dayCols = data.sheet.days.map(() => `<col style="width: 56px">`).join("");
     const rows = (data.sheet.rows || [])
       .map((row) => {
         const marks = row.marks
@@ -201,6 +212,7 @@
             <td class="sticky-col"><strong>${escapeHtml(row.student_name)}</strong></td>
             ${marks}
             <td>${row.lessons_count || 0}</td>
+            <td>${row.average || "-"}</td>
           </tr>
         `;
       })
@@ -214,18 +226,31 @@
         </div>
         <div class="scroll-table" aria-label="Сетка журнала">
           <div class="scroll-table-head-wrap">
-            <table class="data-table sheet-table scroll-table-head">
+            <table class="data-table sheet-table sheet-table-fixed scroll-table-head">
+              <colgroup>
+                <col style="width: 260px">
+                ${dayCols}
+                <col style="width: 120px">
+                <col style="width: 120px">
+              </colgroup>
               <thead>
                 <tr>
                   <th class="sticky-col">Ученик</th>
                   ${dayHeaders}
                   <th>Кол-во уроков</th>
+                  <th>Средний</th>
                 </tr>
               </thead>
             </table>
           </div>
           <div class="scroll-table-body">
-            <table class="data-table sheet-table scroll-table-body-table">
+            <table class="data-table sheet-table sheet-table-fixed scroll-table-body-table">
+              <colgroup>
+                <col style="width: 260px">
+                ${dayCols}
+                <col style="width: 120px">
+                <col style="width: 120px">
+              </colgroup>
               <tbody>
                 ${rows || '<tr><td colspan="99"><div class="empty-state">Нет данных для этой сетки.</div></td></tr>'}
               </tbody>
@@ -246,7 +271,8 @@
             <td><input class="quarter-mark-input" data-quarter-specialization="${row.specialization_id}" data-quarter="II" value="${escapeHtml(row.quarter_2 || "")}" maxlength="1" placeholder="-"></td>
             <td><input class="quarter-mark-input" data-quarter-specialization="${row.specialization_id}" data-quarter="III" value="${escapeHtml(row.quarter_3 || "")}" maxlength="1" placeholder="-"></td>
             <td><input class="quarter-mark-input" data-quarter-specialization="${row.specialization_id}" data-quarter="IV" value="${escapeHtml(row.quarter_4 || "")}" maxlength="1" placeholder="-"></td>
-            <td>${row.year_average || "-"}</td>
+            <td class="quarter-average"><strong>${row.year_average || "-"}</strong></td>
+            <td><input class="quarter-mark-input" data-quarter-specialization="${row.specialization_id}" data-quarter="Y" value="${escapeHtml(row.year_grade || "")}" maxlength="1" placeholder="-"></td>
           </tr>
         `
       )
@@ -260,7 +286,16 @@
         </div>
         <div class="scroll-table" aria-label="Оценки за четверть">
           <div class="scroll-table-head-wrap">
-            <table class="data-table scroll-table-head">
+            <table class="data-table quarters-table scroll-table-head">
+              <colgroup>
+                <col style="width: 260px">
+                <col style="width: 92px">
+                <col style="width: 92px">
+                <col style="width: 92px">
+                <col style="width: 92px">
+                <col style="width: 120px">
+                <col style="width: 92px">
+              </colgroup>
               <thead>
                 <tr>
                   <th>Ученик</th>
@@ -269,14 +304,24 @@
                   <th>III</th>
                   <th>IV</th>
                   <th>Средний</th>
+                  <th>Год</th>
                 </tr>
               </thead>
             </table>
           </div>
           <div class="scroll-table-body">
-            <table class="data-table scroll-table-body-table">
+            <table class="data-table quarters-table scroll-table-body-table">
+              <colgroup>
+                <col style="width: 260px">
+                <col style="width: 92px">
+                <col style="width: 92px">
+                <col style="width: 92px">
+                <col style="width: 92px">
+                <col style="width: 120px">
+                <col style="width: 92px">
+              </colgroup>
               <tbody>
-                ${rows || '<tr><td colspan="6"><div class="empty-state">Недостаточно оценок для четвертной сводки.</div></td></tr>'}
+                ${rows || '<tr><td colspan="7"><div class="empty-state">Недостаточно оценок для четвертной сводки.</div></td></tr>'}
               </tbody>
             </table>
           </div>
@@ -455,17 +500,94 @@
   }
 
   function buildDiaryCard(data) {
-    const monthMarks = data.month_days.length
+    const monthGrid = (data.month_days || []).length
       ? data.month_days
-          .map(
-            (item) => `
-              <div class="month-mark ${item.has_homework ? "month-mark-homework" : ""}">
-                <span>${item.date.slice(-2)}</span>
-                <strong>${item.mark || "-"}</strong>
-              </div>`
-          )
+          .map((item) => {
+            const day = item.day || Number(item.date.slice(-2));
+            const mark = item.mark ? item.mark : "-";
+            return `
+              <div class="journal-cell ${item.has_homework ? "journal-cell-homework" : ""}">
+                <span class="journal-cell-day">
+                  <span class="journal-cell-daynum">${String(day).padStart(2, "0")}</span>
+                  <span class="journal-cell-weekday">${weekdayShort(item.date)}</span>
+                </span>
+                <small>${item.has_homework ? "Есть ДЗ" : "Урок"}</small>
+                <input class="journal-mark-readonly" value="${escapeHtml(mark)}" readonly tabindex="-1" aria-label="Оценка">
+              </div>
+            `;
+          })
           .join("")
       : '<div class="empty-state">В этом месяце пока нет отметок.</div>';
+
+    const sheet = data.sheet;
+    const sheetHtml =
+      sheet && (sheet.rows || []).length
+        ? (() => {
+            const dayHeaders = (sheet.days || []).map((day) => `<th>${day}</th>`).join("");
+            const dayCols = (sheet.days || []).map(() => `<col style="width: 56px">`).join("");
+            const rows = (sheet.rows || [])
+              .map((row) => {
+                const marks = (row.marks || [])
+                  .map(
+                    (item) => `
+                      <td>
+                        <input class="sheet-mark-input sheet-mark-readonly" value="${escapeHtml(item.mark || "-")}" readonly tabindex="-1" aria-label="Оценка">
+                      </td>`
+                  )
+                  .join("");
+                return `
+                  <tr>
+                    <td class="sticky-col"><strong>${escapeHtml(row.subject_name)}</strong></td>
+                    ${marks}
+                    <td>${row.lessons_count || 0}</td>
+                    <td>${row.average || "-"}</td>
+                  </tr>
+                `;
+              })
+              .join("");
+
+            return `
+              <section class="panel panel-subsection">
+                <div class="panel-header">
+                  <h2>Сетка</h2>
+                </div>
+                <div class="scroll-table" aria-label="Сетка по предметам">
+                  <div class="scroll-table-head-wrap">
+                    <table class="data-table sheet-table sheet-table-fixed scroll-table-head">
+                      <colgroup>
+                        <col style="width: 260px">
+                        ${dayCols}
+                        <col style="width: 120px">
+                        <col style="width: 120px">
+                      </colgroup>
+                      <thead>
+                        <tr>
+                          <th class="sticky-col">Предмет</th>
+                          ${dayHeaders}
+                          <th>Кол-во уроков</th>
+                          <th>Средний</th>
+                        </tr>
+                      </thead>
+                    </table>
+                  </div>
+                  <div class="scroll-table-body">
+                    <table class="data-table sheet-table sheet-table-fixed scroll-table-body-table">
+                      <colgroup>
+                        <col style="width: 260px">
+                        ${dayCols}
+                        <col style="width: 120px">
+                        <col style="width: 120px">
+                      </colgroup>
+                      <tbody>
+                        ${rows || '<tr><td colspan="99"><div class="empty-state">Нет данных для этой сетки.</div></td></tr>'}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+            `;
+          })()
+        : "";
 
     const items = data.items.length
       ? data.items
@@ -493,21 +615,16 @@
               </article>`
           )
           .join("")
-      : '<div class="empty-state">На выбранную неделю заданий нет.</div>';
+      : '<div class="empty-state">На выбранный месяц заданий нет.</div>';
 
     return `
-      <div class="journal-summary">
-        <div><span>Период</span><strong>${data.week_start} - ${data.week_end}</strong></div>
-        <div><span>Заданий</span><strong>${data.items.length}</strong></div>
-        <div><span>Средний балл за месяц</span><strong>${data.month_average || 0}</strong></div>
-      </div>
       <section class="panel panel-subsection">
         <div class="panel-header">
-          <h2>Оценки за месяц</h2>
-          <p>Краткая шкала по дням для выбранного предмета.</p>
+          <h2>Журнал</h2>
         </div>
-        <div class="month-mark-grid">${monthMarks}</div>
+        <div class="journal-grid">${monthGrid}</div>
       </section>
+      ${sheetHtml}
       <div class="homework-list">${items}</div>
     `;
   }
@@ -515,13 +632,13 @@
   async function loadDiary() {
     const root = qs("#diary-root");
     const specialization = qs("#diary-specialization");
-    const week = qs("#diary-week");
-    if (!root || !specialization || !week) {
+    const month = qs("#diary-month");
+    if (!root || !specialization || !month) {
       return;
     }
     root.innerHTML = '<div class="loading">Загрузка дневника...</div>';
     try {
-      const params = new URLSearchParams({ specialization_id: specialization.value, week: week.value });
+      const params = new URLSearchParams({ specialization_id: specialization.value, month: month.value });
       const data = await fetchJson(`/api/student/diary?${params.toString()}`);
       root.innerHTML = buildDiaryCard(data);
 
@@ -571,24 +688,24 @@
   }
 
   function setupStudentDiary() {
-    const weekInput = qs("#diary-week");
-    if (!weekInput) {
+    const monthInput = qs("#diary-month");
+    if (!monthInput) {
       return;
     }
-    qs("[data-shift-week='-7']")?.addEventListener("click", () => {
-      weekInput.value = shiftIsoDate(weekInput.value, -7);
+    qs("[data-shift-month='-1']")?.addEventListener("click", () => {
+      monthInput.value = shiftMonth(monthInput.value, -1);
       loadDiary();
     });
-    qs("[data-shift-week='7']")?.addEventListener("click", () => {
-      weekInput.value = shiftIsoDate(weekInput.value, 7);
+    qs("[data-shift-month='1']")?.addEventListener("click", () => {
+      monthInput.value = shiftMonth(monthInput.value, 1);
       loadDiary();
     });
-    qs("[data-current-week]")?.addEventListener("click", () => {
-      weekInput.value = new Date().toISOString().slice(0, 10);
+    qs("[data-current-month]")?.addEventListener("click", () => {
+      monthInput.value = new Date().toISOString().slice(0, 7);
       loadDiary();
     });
     qs("#diary-specialization")?.addEventListener("change", loadDiary);
-    weekInput.addEventListener("change", loadDiary);
+    monthInput.addEventListener("change", loadDiary);
     loadDiary();
   }
 

@@ -277,6 +277,7 @@ class QuarterlyGrade(models.Model):
         ("II", "II"),
         ("III", "III"),
         ("IV", "IV"),
+        ("Y", "Год"),
     ]
 
     specialization = models.ForeignKey(
